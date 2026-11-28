@@ -1,0 +1,23 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Lecturer Portal - Smart Internship System{% endblock %}
+
+{% block content %}
+<div class="p-4 bg-white rounded-3 shadow-sm border">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <span class="badge bg-info text-dark mb-2">RBAC Protected View</span>
+            <h2 class="fw-bold text-dark mb-0">Lecturer Review Dashboard</h2>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back to Main Dashboard</a>
+    </div>
+    <hr>
+    <p class="lead text-secondary">
+        Access granted for <strong>{{ user.get_full_name|default:user.username }}</strong>.
+        Only users belonging to the <code>Lecturer</code> group or superusers can view this page.
+    </p>
+    <div class="alert alert-success mb-0">
+        RBAC Authorization Check Passed: You have departmental reviewer access.
+    </div>
+</div>
+{% endblock %}
