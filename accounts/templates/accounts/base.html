@@ -20,6 +20,9 @@
                         <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="{% url 'profile' %}">Profile</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="{% url 'lecturer_dashboard' %}">Lecturer Portal</a>
                     </li>
                     {% if user.is_staff %}
@@ -31,6 +34,9 @@
                         <a class="btn btn-outline-light btn-sm" href="{% url 'logout' %}">Logout ({{ user.username }})</a>
                     </li>
                     {% else %}
+                    <li class="nav-item me-2">
+                        <a class="nav-link" href="{% url 'register' %}">Register</a>
+                    </li>
                     <li class="nav-item">
                         <a class="btn btn-primary btn-sm" href="{% url 'login' %}">Login</a>
                     </li>

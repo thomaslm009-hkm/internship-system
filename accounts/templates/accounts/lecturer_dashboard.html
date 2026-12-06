@@ -3,7 +3,7 @@
 {% block title %}Lecturer Portal - Smart Internship System{% endblock %}
 
 {% block content %}
-<div class="p-4 bg-white rounded-3 shadow-sm border">
+<div class="p-4 bg-white rounded-3 shadow-sm border mb-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <span class="badge bg-info text-dark mb-2">RBAC Protected View</span>
@@ -12,12 +12,71 @@
         <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back to Main Dashboard</a>
     </div>
     <hr>
-    <p class="lead text-secondary">
+    <p class="lead text-secondary mb-3">
         Access granted for <strong>{{ user.get_full_name|default:user.username }}</strong>.
         Only users belonging to the <code>Lecturer</code> group or superusers can view this page.
     </p>
     <div class="alert alert-success mb-0">
         RBAC Authorization Check Passed: You have departmental reviewer access.
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-dark text-white fw-bold">
+        Internship Request Review Queue
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th>Company</th>
+                        <th>Position</th>
+                        <th>Status</th>
+                        <th>Evaluate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in review_queue %}
+                    <tr>
+                        <td>{{ req.student.get_full_name|default:req.student.username }}</td>
+                        <td class="fw-semibold">{{ req.company_name }}</td>
+                        <td>{{ req.position }}</td>
+                        <td>
+                            {% if req.status == 'APPROVED' %}
+                            <span class="badge bg-success">Approved</span>
+                            {% elif req.status == 'REJECTED' %}
+                            <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <form method="POST" action="{% url 'review_internship_request' req.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="lecturer_dashboard">
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                </form>
+                                <form method="POST" action="{% url 'review_internship_request' req.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="lecturer_dashboard">
+                                    <input type="hidden" name="action" value="reject">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">No internship requests to review.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}My Profile - Smart Internship System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 fw-bold">User Profile</h4>
+                <span class="badge bg-info text-dark fs-6">{{ assigned_role }}</span>
+            </div>
+            <div class="card-body p-4">
+                <table class="table table-bordered align-middle mb-4">
+                    <tbody>
+                        <tr>
+                            <th class="bg-light w-35">Username</th>
+                            <td>{{ user.username }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Full Name</th>
+                            <td>{{ user.get_full_name|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Email</th>
+                            <td>{{ user.email|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Student ID</th>
+                            <td>{{ user.student_id|default:"N/A" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Faculty</th>
+                            <td>{{ user.faculty|default:"N/A" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Assigned Role(s)</th>
+                            <td>
+                                {% for grp in user_groups %}
+                                <span class="badge bg-success me-1">{{ grp }}</span>
+                                {% empty %}
+                                <span class="badge bg-secondary">None</span>
+                                {% endfor %}
+                                {% if user.is_superuser %}
+                                <span class="badge bg-danger">Superuser</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+                    <a href="{% url 'logout' %}" class="btn btn-outline-danger">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
