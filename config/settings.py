@@ -42,7 +42,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'accounts',  # Register Accounts App
+    # 3rd Party Packages
+    'rest_framework',
+    # Local Applications
+    'accounts',
+    'internships',
 ]
 
 MIDDLEWARE = [
@@ -130,3 +134,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Custom User Model & Authentication Redirects
 AUTH_USER_MODEL = 'accounts.CustomUser'
 LOGIN_URL = 'login'
+
+# Django REST Framework Configuration
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.AllowAny',
+    ]
+}
