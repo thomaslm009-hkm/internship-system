@@ -1,27 +1,37 @@
-from django.contrib.auth import get_user_model
-from rest_framework import generics
-
-from .models import InternshipRequest
-from .serializers import InternshipRequestSerializer
-
-
-def _resolve_student(user):
-    if user and user.is_authenticated:
-        return user
-    User = get_user_model()
-    return User.objects.filter(username='student1').first() or User.objects.first()
+from rest_framework import viewsets, status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from .models import StudentProfile, InternshipRequest
+from .serializers import StudentProfileSerializer, InternshipRequestSerializer
 
 
-# GET list of requests & POST new request
-class InternshipRequestListCreateView(generics.ListCreateAPIView):
-    queryset = InternshipRequest.objects.all()
+class StudentProfileViewSet(viewsets.ModelViewSet):
+    queryset = StudentProfile.objects.select_related('user').all()
+    serializer_class = StudentProfileSerializer
+
+
+class InternshipRequestViewSet(viewsets.ModelViewSet):
+    queryset = InternshipRequest.objects.select_related('student__user').all()
     serializer_class = InternshipRequestSerializer
 
-    def perform_create(self, serializer):
-        serializer.save(student=_resolve_student(self.request.user))
+    @action(detail=True, methods=['post'], url_path='approve')
+    def approve_request(self, request, pk=None):
+        internship_req = self.get_object()
+        internship_req.status = 'APPROVED'
+        internship_req.save()
+        serializer = self.get_serializer(internship_req)
+        return Response({
+            "message": "Internship request successfully approved.",
+            "data": serializer.data
+        }, status=status.HTTP_200_OK)
 
-
-# GET detail, PUT full update, PATCH partial update, DELETE item
-class InternshipRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = InternshipRequest.objects.all()
-    serializer_class = InternshipRequestSerializer
+    @action(detail=True, methods=['post'], url_path='reject')
+    def reject_request(self, request, pk=None):
+        internship_req = self.get_object()
+        internship_req.status = 'REJECTED'
+        internship_req.save()
+        serializer = self.get_serializer(internship_req)
+        return Response({
+            "message": "Internship request successfully rejected.",
+            "data": serializer.data
+        }, status=status.HTTP_200_OK)
